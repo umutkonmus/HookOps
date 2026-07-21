@@ -30,7 +30,7 @@ jobs:
       HOOKOPS_TEST_REDIS: localhost:6379,abortConnect=false
       HOOKOPS_TEST_POSTGRES: Host=localhost;Port=5432;Database=hookops_tests;Username=hookops;Password=hookops
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
@@ -39,7 +39,7 @@ jobs:
       - run: dotnet restore HookOps.sln
       - run: dotnet build HookOps.sln -c Release --no-restore
       - run: bash scripts/check-coverage.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: coverage-report
