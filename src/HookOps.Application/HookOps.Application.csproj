@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../HookOps.Domain/HookOps.Domain.csproj" />
+    <ProjectReference Include="../HookOps.Contracts/HookOps.Contracts.csproj" />
+  </ItemGroup>
+</Project>
