@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>HookOps Operations</title>
+  <style>
+    :root{font-family:ui-sans-serif,system-ui;background:#0b1020;color:#e8ecf8}body{max-width:1000px;margin:0 auto;padding:3rem 1.5rem}h1{font-size:2.3rem;margin-bottom:.4rem}p{color:#9ca9c8}.controls{display:flex;gap:.7rem;margin:2rem 0}input,button{border:1px solid #34405f;border-radius:.55rem;padding:.75rem;background:#141b30;color:inherit}input{flex:1}button{background:#4f6df5;border:0;font-weight:700;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem}.card{background:#141b30;border:1px solid #27314c;border-radius:.8rem;padding:1.2rem}.value{font-size:2rem;font-weight:800;margin-top:.5rem}.error{color:#ff8a8a}
+  </style>
+</head>
+<body>
+  <h1>HookOps Operations</h1><p>Live PostgreSQL delivery and outbox summary.</p>
+  <div class="controls"><input id="key" type="password" placeholder="X-Api-Key"><button id="load">Refresh</button></div>
+  <p id="message"></p><div class="grid" id="cards"></div>
+  <script>
+    const key=document.querySelector('#key'),cards=document.querySelector('#cards'),message=document.querySelector('#message');
+    key.value=sessionStorage.getItem('hookops-key')||'';
+    async function load(){sessionStorage.setItem('hookops-key',key.value);message.textContent='Loading…';cards.innerHTML='';
+      const response=await fetch('/api/operations/summary',{headers:{'X-Api-Key':key.value}});if(!response.ok){message.className='error';message.textContent=`Request failed: ${response.status}`;return}
+      const data=await response.json();message.className='';message.textContent=`Updated ${new Date().toLocaleTimeString()}`;
+      const values=[...data.statuses.map(x=>[x.status,x.count]),['Unpublished outbox',data.unpublishedOutboxMessages],['Delivery attempts',data.deliveryAttempts]];
+      cards.innerHTML=values.map(([label,value])=>`<div class="card"><div>${label}</div><div class="value">${value}</div></div>`).join('');}
+    document.querySelector('#load').addEventListener('click',load);
+  </script>
+</body>
+</html>

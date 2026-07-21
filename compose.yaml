@@ -1,0 +1,39 @@
+services:
+  api:
+    build: { context: ., dockerfile: Dockerfile.api }
+    environment:
+      ConnectionStrings__PostgreSql: Host=postgres;Database=hookops;Username=hookops;Password=hookops
+      ConnectionStrings__Redis: redis:6379,abortConnect=false
+      HookOps__WebhookUrl: http://webhook:8080/webhook
+      HookOps__BootstrapApiKey: dev-hookops-key
+    ports: ["8080:8080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+  worker:
+    build: { context: ., dockerfile: Dockerfile.worker }
+    environment:
+      ConnectionStrings__PostgreSql: Host=postgres;Database=hookops;Username=hookops;Password=hookops
+      ConnectionStrings__Redis: redis:6379,abortConnect=false
+      HookOps__WebhookUrl: http://webhook:8080/webhook
+      HookOps__WebhookSigningSecret: development-signing-secret-change-me
+      HookOps__AllowedWebhookHosts__0: webhook
+    depends_on:
+      api: { condition: service_started }
+  postgres:
+    image: postgres:17-alpine
+    environment: { POSTGRES_DB: hookops, POSTGRES_USER: hookops, POSTGRES_PASSWORD: hookops }
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    ports: ["5432:5432"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U hookops"], interval: 5s, timeout: 3s, retries: 10 }
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["redis-data:/data"]
+    ports: ["6379:6379"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 3s, retries: 10 }
+  webhook:
+    image: mendhak/http-https-echo:37
+    environment: { HTTP_PORT: 8080 }
+    ports: ["9080:8080"]
+volumes: { postgres-data: {}, redis-data: {} }
